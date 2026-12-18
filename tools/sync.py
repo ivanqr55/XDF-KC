@@ -224,6 +224,24 @@ def main():
         "settings": settings,
         "media": manifest,
     }
+
+    # 内容（除 generated_at 时间戳外）没有任何变化时，不改写 data.json，
+    # 这样自动同步任务能通过 git diff 判断是否真的需要发布。
+    old_data = None
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                old_data = json.load(f)
+        except Exception:  # noqa: BLE001
+            old_data = None
+    if isinstance(old_data, dict):
+        old_cmp = {k: v for k, v in old_data.items() if k != "generated_at"}
+        new_cmp = {k: v for k, v in data.items() if k != "generated_at"}
+        if old_cmp == new_cmp:
+            print("内容无变化，data.json 保持不变（新增处理图片 %d 张，共 %d 张），用时 %.1f 秒" % (
+                new_count, len(manifest), time.time() - t0))
+            return
+
     tmp_file = DATA_FILE + ".tmp"
     with open(tmp_file, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
