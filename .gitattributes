@@ -1,0 +1,6 @@
+* text=auto
+*.bat text eol=crlf
+*.py text eol=lf
+*.webp binary
+*.png binary
+*.jpg binary

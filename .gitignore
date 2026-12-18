@@ -1,0 +1,6 @@
+# 依赖与构建缓存（不需要提交，npm install 可恢复）
+node_modules/
+.wrangler/
+
+# 旧工程里未被引用的图片备份（体积大、与站点无关）
+unused-assets-backup/

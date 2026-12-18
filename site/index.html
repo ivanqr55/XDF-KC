@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编程招生资源库 · 儿童素养智学中心</title>
+<meta name="description" content="机器人与少儿编程招生资源聚合平台，顾问与老师一键获取宣讲材料、赛考资料与喜报素材。">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css?v=20261218a">
+<link rel="stylesheet" href="assets/home.css?v=20261218a">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"><img id="brandLogo" src="assets/icons/mascot-40.png" alt=""></span>
+      <span class="brand-text">
+        <strong>编程招生资源库</strong>
+        <small>儿童素养智学中心 · 机器人编程</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <button class="btn btn-sm btn-ghost" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchBar">
+        🔍 搜索
+      </button>
+      <a class="btn btn-sm" href="https://robot-admissions-library.app.workbuddy.host/admin.html?sharecode=UHOBKT5WNT" target="_blank" rel="noopener">管理员入口</a>
+    </div>
+  </div>
+</header>
+
+<div class="search-bar" id="searchBar" hidden>
+  <div class="container search-inner">
+    <label class="visually-hidden" for="searchInput">搜索资源名称或说明</label>
+    <input class="input" type="search" id="searchInput" placeholder="搜索资源名称、说明或标签…" autocomplete="off">
+    <button class="btn btn-sm btn-ghost" id="searchClear" type="button">清除</button>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- 公告横幅位：默认不显示任何内容，由管理员上传横版长图后展示 -->
+  <section class="banner-slot" id="bannerSlot" hidden>
+    <div class="container">
+      <div class="banner-frame" id="bannerFrame">
+        <img id="bannerImage" alt="" src="">
+      </div>
+    </div>
+  </section>
+
+  <nav class="cat-nav" aria-label="资源分类">
+    <div class="container">
+      <div class="cat-chips" id="catChips" role="tablist"></div>
+    </div>
+  </nav>
+
+  <div class="stats-bar" id="statsBar" hidden>
+    <div class="container">
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+  </div>
+
+  <section class="resources-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="sectionTitle">全部资源</h2>
+          <p class="section-sub" id="sectionSub"></p>
+        </div>
+      </div>
+      <nav class="crumb-nav" id="crumbNav" hidden aria-label="当前位置"></nav>
+      <div class="grid" id="resourceGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <span class="empty-emoji">🔍</span>
+        <p class="empty-title">没有找到匹配的资源</p>
+        <p class="empty-desc">换个关键词试试，或切换到其他分类。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-text">
+      资源由管理员统一维护，内容更新后自动同步至本页面。
+    </p>
+    <p class="footer-meta">儿童素养智学中心 · 机器人编程项目组</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="资源预览">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭">✕</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="上一张" hidden>‹</button>
+  <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="下一张" hidden>›</button>
+  <figure class="lightbox-figure">
+    <div class="lightbox-img-wrap">
+      <img id="lightboxImg" src="" alt="">
+    </div>
+    <figcaption id="lightboxCap"></figcaption>
+    <div class="lightbox-counter" id="lightboxCounter" hidden></div>
+  </figure>
+</div>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="assets/palette.js?v=20261218a"></script>
+<script src="assets/cover.js?v=20261218a"></script>
+<script src="assets/links.js?v=20261218a"></script>
+<script src="assets/app.js?v=20261218a"></script>
+</body>
+</html>
