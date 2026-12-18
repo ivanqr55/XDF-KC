@@ -23,6 +23,17 @@
 
 > 只改文字/排序/链接时不会重新下载图片，同步通常只需几秒；换图只需在后台重新上传图片并保存。
 
+## 自动同步（GitHub Actions，已启用）
+
+仓库里的 `.github/workflows/auto-sync.yml` 会**每 15 分钟**自动检查一次 WorkBuddy 后台：
+
+- 内容没变化：什么都不做，直接结束；
+- 有变化（文字、排序、新增图片等）：自动提交到 GitHub → 发布 Worker `xdf-kc` → 更新 Pages 备用站。
+- 因此后台保存后**不用双击任何文件**，最多等 15 分钟左右（GitHub 定时可能有几分钟延迟）就会自动上线；电脑关机也生效。
+- 部署凭证保存在 GitHub 仓库的加密 Secret `CLOUDFLARE_API_TOKEN`（Cloudflare API 令牌，权限为 Workers 脚本编辑 + Cloudflare Pages 编辑，可在 Cloudflare 后台 → 个人资料 → API 令牌 中查看或撤销）。
+- 在 GitHub 仓库的 **Actions** 页面可以查看每次运行记录，也可以点 **Run workflow** 手动立即执行一次。
+- 急着看效果时仍可双击 `发布更新.bat`（同步 → 发布 Worker → 更新 Pages → 推送 GitHub，约 15 秒）。
+
 ## 重要说明：workers.dev 域名在国内打不开
 
 - 实测本机网络：`robot-admissions-library.pages.dev` 可以正常打开；`xdf-kc.ivanqr.workers.dev` **连接超时**（DNS 被污染，解析到 `128.242.240.253`，不是 Cloudflare 的真实 IP）。家长/顾问在国内直接打开 workers.dev 基本不可用。
