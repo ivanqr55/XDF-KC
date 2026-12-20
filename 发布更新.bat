@@ -11,6 +11,18 @@ echo Note: daily content is managed online at https://kc.jerrykc.online/admin/
 echo       No local sync or rebuild is needed after saving in the admin panel.
 echo.
 
+echo [0/2] Checking deployment dependencies...
+if not exist "%~dp0node_modules\.bin\wrangler.cmd" (
+  echo Installing wrangler ^(first run only^)...
+  call npm install
+  if errorlevel 1 (
+    echo.
+    echo [ERROR] npm install failed. Check Node.js and network, then retry.
+    pause
+    exit /b 1
+  )
+)
+
 echo [1/2] Deploying Worker xdf-kc + site assets...
 set "CLOUDFLARE_ACCOUNT_ID=42600af898e652d5c75a093bb374d7c6"
 call "%~dp0node_modules\.bin\wrangler.cmd" deploy
