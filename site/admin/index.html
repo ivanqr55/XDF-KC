@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<title>管理后台 · 科创招生资源库</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css?v=20261220c">
+<link rel="stylesheet" href="assets/home.css?v=20261220c">
+<link rel="stylesheet" href="assets/admin.css?v=20261220c">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">⚙️</span>
+      <span class="brand-text">
+        <strong>资源管理后台</strong>
+        <small>招生资源库 · 管理员</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <a class="btn btn-sm btn-ghost" href="/">← 返回前台</a>
+      <a class="btn btn-sm btn-ghost" href="https://jerrykc.online/admin/">统一工作台</a>
+      <button class="btn btn-sm" id="logoutBtn" type="button" hidden>退出登录</button>
+    </div>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <!-- 登录态 -->
+  <section class="auth-wrap" id="authView" hidden>
+    <div class="auth-card card">
+      <span class="auth-icon" aria-hidden="true"><img src="assets/icons/mascot-56.png" alt=""></span>
+      <h1 class="auth-title">管理员登录</h1>
+      <p class="auth-desc">使用管理员账号登录，可管理全部资源与分类。</p>
+
+      <form class="login-form" id="loginForm">
+        <div>
+          <label class="label" for="loginAccount">账号</label>
+          <input class="input" id="loginAccount" type="text" inputmode="numeric"
+                 autocomplete="username" placeholder="请输入管理员手机号" required>
+        </div>
+        <div>
+          <label class="label" for="loginPassword">密码</label>
+          <input class="input" id="loginPassword" type="password"
+                 autocomplete="current-password" placeholder="请输入密码" required>
+        </div>
+        <button class="btn" type="submit">登录</button>
+      </form>
+
+      <div class="login-alt">
+        <button class="link-btn" id="showSetupBtn" type="button">首次使用？设置账号密码</button>
+      </div>
+
+      <p class="auth-error" id="authError" hidden role="alert"></p>
+    </div>
+  </section>
+
+  <!-- 首次设置密码（短信验证建号） -->
+  <section class="auth-wrap" id="setupView" hidden>
+    <div class="auth-card card">
+      <span class="auth-icon" aria-hidden="true"><img src="assets/icons/mascot-56.png" alt=""></span>
+      <h1 class="auth-title">首次设置密码</h1>
+      <p class="auth-desc">验证管理员手机号并设置密码，设置完成后即可用账号密码登录。</p>
+
+      <form class="login-form" id="setupForm">
+        <div>
+          <label class="label" for="setupAccount">管理员手机号</label>
+          <input class="input" id="setupAccount" type="text" inputmode="numeric"
+                 autocomplete="username" placeholder="请输入管理员手机号" required>
+        </div>
+        <div class="code-row">
+          <div class="code-input">
+            <label class="label" for="setupCode">短信验证码</label>
+            <input class="input" id="setupCode" type="text" inputmode="numeric"
+                   autocomplete="one-time-code" placeholder="6 位验证码" required>
+          </div>
+          <button class="btn btn-ghost" id="sendCodeBtn" type="button">获取验证码</button>
+        </div>
+        <div>
+          <label class="label" for="setupPassword">密码</label>
+          <input class="input" id="setupPassword" type="password"
+                 autocomplete="new-password" placeholder="至少 8 位，含字母和数字" required>
+          <p class="field-hint">管理员密码由系统统一指定，如需修改请联系应用创建者。</p>
+        </div>
+        <button class="btn" type="submit">完成设置并登录</button>
+        <button class="btn btn-ghost" id="setupCancel" type="button">返回登录</button>
+      </form>
+
+      <p class="auth-error" id="setupError" hidden role="alert"></p>
+    </div>
+  </section>
+
+  <!-- 开通码 -->
+  <section class="auth-wrap" id="claimView" hidden>
+    <div class="auth-card card">
+      <span class="auth-icon" aria-hidden="true">🗝️</span>
+      <h1 class="auth-title">输入管理员开通码</h1>
+      <p class="auth-desc">该账号尚未获得管理员权限，请输入开通码完成激活。</p>
+      <form class="claim-form" id="claimForm">
+        <div>
+          <label class="label" for="claimCode">管理员开通码</label>
+          <input class="input" id="claimCode" type="text" placeholder="例如 XXXX-XXXX" autocomplete="off" required>
+        </div>
+        <button class="btn" type="submit">激活管理员权限</button>
+        <button class="btn btn-ghost" id="claimCancel" type="button">退出登录</button>
+      </form>
+      <p class="auth-error" id="claimError" hidden role="alert"></p>
+    </div>
+  </section>
+
+  <!-- 后台主体 -->
+  <section class="admin-body" id="adminView" hidden>
+    <div class="container">
+
+      <div class="admin-stats" id="adminStats"></div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" type="button" data-tab="resources" aria-selected="true">资源管理</button>
+        <button class="tab" role="tab" type="button" data-tab="categories" aria-selected="false">分类管理</button>
+        <button class="tab" role="tab" type="button" data-tab="media" aria-selected="false">素材库</button>
+        <button class="tab" role="tab" type="button" data-tab="settings" aria-selected="false">站点设置</button>
+      </div>
+
+      <!-- 资源管理 -->
+      <div class="tab-panel" id="panel-resources">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input class="input toolbar-search" id="adminSearch" type="search" placeholder="搜索资源名称、说明…" autocomplete="off">
+            <select class="select toolbar-select" id="adminCatFilter" aria-label="按分类筛选">
+              <option value="all">全部分类</option>
+            </select>
+          </div>
+          <button class="btn" id="addResourceBtn" type="button">+ 新增资源</button>
+        </div>
+
+        <div class="board">
+          <!-- 左：分类导航，兼作拖放目标 -->
+          <aside class="board-side">
+            <div class="side-head">
+              <h3 class="side-title">分类导航</h3>
+              <button class="link-btn" id="sideAddCategory" type="button">+ 新增</button>
+            </div>
+            <p class="side-hint">把资源卡片拖到分类上即可归类；悬停分类可改色或删除。</p>
+            <div class="drop-zones" id="catDropZones"></div>
+
+            <!-- 分类配色浮层：在分类导航侧栏就地改色并实时预览 -->
+            <div class="color-pop" id="catColorPop" hidden role="dialog" aria-label="分类配色">
+              <div class="color-pop-head">
+                <strong id="catColorPopTitle">分类配色</strong>
+                <button class="color-pop-close" id="catColorPopClose" type="button" aria-label="关闭">✕</button>
+              </div>
+              <div>
+                <label class="label" for="catColorPopName">分类名称</label>
+                <input class="input" id="catColorPopName" type="text" placeholder="分类名称" maxlength="20">
+              </div>
+              <div class="color-swatches" id="catColorPopSwatches"></div>
+              <div class="color-custom">
+                <input type="color" id="catColorPopColor" value="#4f46e5" aria-label="自定义分类色">
+                <input class="input" id="catColorPopHex" type="text" placeholder="#4f46e5" maxlength="7" aria-label="分类色值">
+              </div>
+              <p class="color-pop-hint" id="catColorPopHint">改动会即时预览，确认后保存</p>
+              <div class="color-pop-actions">
+                <button class="btn btn-sm btn-ghost" id="catColorPopCancel" type="button">取消</button>
+                <button class="btn btn-sm" id="catColorPopSave" type="button">保存</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- 右：资源列表 -->
+          <div class="board-main">
+            <p class="drag-tip">
+              <span class="drag-tip-icon" aria-hidden="true">⠿</span>
+              拖动手柄可调整顺序，拖到左侧分类可改归类，顺序即前台展示顺序。
+            </p>
+            <div class="batch-bar" id="batchBar" hidden>
+              <span class="batch-count">已选 <strong id="batchCount">0</strong> 项</span>
+              <div class="batch-actions">
+                <button class="btn btn-sm btn-ghost" id="batchPublishBtn" type="button">批量发布</button>
+                <button class="btn btn-sm btn-ghost" id="batchHideBtn" type="button">批量隐藏</button>
+                <button class="btn btn-sm btn-ghost" id="batchCategoryBtn" type="button">批量改分类</button>
+                <button class="btn btn-sm btn-danger" id="batchDeleteBtn" type="button">批量删除</button>
+                <button class="btn btn-sm btn-ghost" id="batchCancelBtn" type="button">取消选择</button>
+              </div>
+            </div>
+            <div class="admin-list" id="adminResourceList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分类管理 -->
+      <div class="tab-panel" id="panel-categories" hidden>
+        <div class="toolbar">
+          <p class="toolbar-note">分类用于前台导航与筛选，删除分类后其下资源将变为未分类。</p>
+          <button class="btn" id="addCategoryBtn" type="button">+ 新增分类</button>
+        </div>
+        <p class="drag-tip">
+          <span class="drag-tip-icon" aria-hidden="true">⠿</span>
+          拖动左侧手柄可调整分类顺序，即前台导航栏的排列顺序。
+        </p>
+        <div class="admin-list" id="adminCategoryList"></div>
+      </div>
+
+      <!-- 素材库 -->
+      <div class="tab-panel" id="panel-media" hidden>
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input class="input toolbar-search" id="mediaSearch" type="search" placeholder="搜索素材名称…" autocomplete="off">
+            <select class="select toolbar-select" id="mediaFilter" aria-label="按使用情况筛选">
+              <option value="all">全部素材</option>
+              <option value="used">已被引用</option>
+              <option value="unused">未使用</option>
+            </select>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn" id="mediaUploadBtn" type="button">+ 上传素材</button>
+            <button class="btn btn-sm btn-ghost" id="mediaThumbBtn" type="button" title="为旧素材补缩略图，降低数据库读取消耗">生成缩略图</button>
+            <button class="btn btn-sm btn-ghost" id="mediaCleanBtn" type="button">清理未使用</button>
+          </div>
+        </div>
+        <div class="upload-box media-upload-drop" id="mediaDropBox">
+          <input type="file" id="mediaFileInput" accept="image/*" multiple hidden>
+          <p class="media-drop-text">把图片拖到这里即可直接上传（可多选，多张时会询问是否逐张裁剪）</p>
+          <span class="upload-hint" id="mediaUploadHint"></span>
+        </div>
+        <div class="media-grid" id="mediaGrid"></div>
+      </div>
+
+      <!-- 站点设置 -->
+      <div class="tab-panel" id="panel-settings" hidden>
+        <div class="card admin-panel-card">
+          <h2 class="panel-title">站点信息</h2>
+          <p class="panel-desc">这些内容会显示在前台首页的顶部区域。</p>
+          <form id="settingsForm" class="settings-form">
+            <div>
+              <label class="label" for="setTitle">站点标题</label>
+              <input class="input" id="setTitle" type="text" placeholder="编程招生资源库">
+            </div>
+            <div>
+              <label class="label" for="setSubtitle">副标题</label>
+              <input class="input" id="setSubtitle" type="text" placeholder="儿童素养智学中心 · 机器人编程">
+            </div>
+            <div>
+              <label class="label">公告横幅（横版长图）</label>
+              <div class="upload-box" id="bannerUploadBox">
+                <input type="file" id="bannerFileInput" accept="image/*" hidden>
+                <button class="btn btn-sm" id="bannerUploadBtn" type="button">上传横幅</button>
+                <button class="btn btn-sm btn-ghost" id="bannerEditBtn" type="button">上传并裁剪</button>
+                <button class="btn btn-sm btn-ghost" id="bannerClearBtn" type="button">清除</button>
+                <span class="upload-hint" id="bannerUploadHint">建议宽 1600px 以上的横版长图，留空则前台不显示该区域</span>
+              </div>
+              <div class="banner-preview" id="bannerPreview" hidden>
+                <img id="bannerPreviewImg" alt="横幅预览">
+              </div>
+              <input type="hidden" id="setBanner" value="">
+            </div>
+            <div>
+              <label class="label">站点 Logo</label>
+              <div class="icon-picker">
+                <div class="icon-picker-current" id="setLogoPreview"></div>
+                <div class="icon-library" id="setLogoLibrary"></div>
+              </div>
+              <input type="hidden" id="setLogo" value="">
+              <div class="upload-box upload-box-compact" id="logoUploadBox">
+                <input type="file" id="logoFileInput" accept="image/*" hidden>
+                <button class="btn btn-sm" id="logoUploadBtn" type="button">上传 Logo</button>
+                <button class="btn btn-sm btn-ghost" id="logoEditBtn" type="button">上传并裁剪</button>
+                <button class="btn btn-sm btn-ghost" id="logoClearBtn" type="button">清除</button>
+                <span class="upload-hint" id="logoUploadHint">也可直接把图片拖到这里，建议正方形透明底 PNG</span>
+              </div>
+            </div>
+            <div>
+              <label class="label">「全部」胶囊图标</label>
+              <div class="icon-picker">
+                <div class="icon-picker-current" id="setAllChipPreview"></div>
+                <div class="icon-library" id="setAllChipLibrary"></div>
+              </div>
+              <input type="hidden" id="setAllChip" value="">
+              <div class="upload-box upload-box-compact" id="allChipUploadBox">
+                <input type="file" id="allChipFileInput" accept="image/*" hidden>
+                <button class="btn btn-sm" id="allChipUploadBtn" type="button">上传图标</button>
+                <button class="btn btn-sm btn-ghost" id="allChipEditBtn" type="button">上传并裁剪</button>
+                <button class="btn btn-sm btn-ghost" id="allChipClearBtn" type="button">恢复默认</button>
+                <span class="upload-hint" id="allChipUploadHint">前台「全部」分类胶囊左侧的图标，可用 emoji 或上传图片</span>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="setFooter">页脚说明</label>
+              <input class="input" id="setFooter" type="text" placeholder="资源由管理员统一维护，内容更新后自动同步至本页面。">
+            </div>
+            <div class="modal-actions">
+              <button class="btn" type="submit">保存设置</button>
+            </div>
+            <p class="auth-error" id="settingsError" hidden role="alert"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- 管理员 -->
+      <div class="tab-panel" id="panel-admins" hidden>
+        <div class="card admin-panel-card">
+          <h2 class="panel-title">管理员列表</h2>
+          <p class="panel-desc">拥有管理员权限的账号可以增删改查全部资源与分类。</p>
+          <div class="admin-list" id="adminList"></div>
+          <div class="invite-box">
+            <h3 class="invite-title">新增管理员开通码</h3>
+            <p class="invite-desc">生成新的开通码后，可分享给其他同事，由对方在登录页自行激活管理员权限。</p>
+            <div class="invite-actions">
+              <button class="btn btn-sm" id="genInviteBtn" type="button">生成开通码</button>
+              <code class="invite-code" id="inviteCode"></code>
+            </div>
+            <p class="auth-error" id="inviteError" hidden role="alert"></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<!-- 资源编辑弹窗 -->
+<div class="modal" id="resourceModal" hidden role="dialog" aria-modal="true" aria-labelledby="resourceModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title" id="resourceModalTitle">新增资源</h2>
+      <button class="modal-close" id="resourceModalClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <form class="modal-body" id="resourceForm">
+      <input type="hidden" id="resId">
+      <div class="form-grid">
+        <div class="form-col">
+          <div>
+            <label class="label" for="resTitle">资源标题 *</label>
+            <input class="input" id="resTitle" type="text" required placeholder="例如：机器人课程介绍 · 宣讲PPT">
+          </div>
+          <div>
+            <label class="label" for="resSubtitle">说明</label>
+            <input class="input" id="resSubtitle" type="text" placeholder="一句话说明用途">
+          </div>
+          <div>
+            <label class="label" for="resCategory">所属分类 *</label>
+            <select class="select" id="resCategory" required></select>
+          </div>
+          <div>
+            <label class="label" for="resParent">上级资源（可选，做成多级内容）</label>
+            <select class="select" id="resParent">
+              <option value="">— 顶级资源 —</option>
+            </select>
+            <p class="field-hint">选择后，本资源会成为该资源的子内容；前台将逐级点开浏览。</p>
+          </div>
+          <div>
+            <label class="label" for="resTarget">跳转网址</label>
+            <input class="input" id="resTarget" type="url" placeholder="https://…  留空则点击图片查看大图">
+          </div>
+          <div>
+            <label class="label" for="resTag">类型标签</label>
+            <input class="input" id="resTag" type="text" list="tagOptions" autocomplete="off" placeholder="选择已有标签，或直接输入新标签">
+            <datalist id="tagOptions"></datalist>
+            <div class="tag-suggest" id="tagSuggest" hidden>
+              <span class="tag-suggest-label">已有标签</span>
+              <div class="tag-suggest-list" id="tagSuggestList"></div>
+            </div>
+            <label class="check-row" for="resHideBadge">
+              <input type="checkbox" id="resHideBadge">
+              <span>封面图已含此标签，不再叠加徽章</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-col">
+          <div>
+            <label class="label" for="resCoverKind">封面样式</label>
+            <select class="select" id="resCoverKind">
+              <option value="photo">使用图片（实拍图或上传的图）</option>
+              <option value="dynamic">动态配色封面（跟随主题色实时变化）</option>
+            </select>
+            <p class="field-hint">动态封面由标题、说明、标签与主题色实时绘制，改配色立刻生效。</p>
+            <div id="resArtBox" hidden>
+              <label class="label" for="resCoverArt">主视觉形象</label>
+              <div class="icon-picker">
+                <div class="icon-picker-current" id="resArtPreview"></div>
+                <div class="icon-library" id="resArtLibrary"></div>
+              </div>
+              <input type="hidden" id="resCoverArt" value="">
+              <div class="upload-box upload-box-compact" id="resArtUploadBox">
+                <input type="file" id="resArtFileInput" accept="image/*" hidden>
+                <button class="btn btn-sm" id="resArtUploadBtn" type="button">上传主视觉</button>
+                <button class="btn btn-sm btn-ghost" id="resArtEditBtn" type="button">上传并裁剪</button>
+                <button class="btn btn-sm btn-ghost" id="resArtClearBtn" type="button">清除</button>
+                <span class="upload-hint" id="resArtUploadHint">也可直接把图片拖到这里，建议透明底 PNG</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="label" for="resImage">封面图片</label>
+            <div class="upload-box" id="resUploadBox">
+              <input type="file" id="resFileInput" accept="image/*" hidden>
+              <input type="file" id="resFullFileInput" accept="image/*" hidden>
+              <button class="btn btn-sm" id="resUploadBtn" type="button">上传封面</button>
+              <button class="btn btn-sm btn-ghost" id="resUploadEditBtn" type="button">封面并裁剪</button>
+              <button class="btn btn-sm btn-ghost" id="resUploadFullBtn" type="button">上传大图</button>
+              <button class="btn btn-sm btn-ghost" id="resUploadFullEditBtn" type="button">大图并裁剪</button>
+              <span class="upload-hint" id="resUploadHint">也可直接把图片拖到这里直接上传；需要裁剪点「封面并裁剪」</span>
+            </div>
+            <input class="input" id="resImage" type="text" placeholder="图片地址，例如 assets/img/c1.jpg">
+            <p class="field-hint">上传后自动填入地址；也可直接填写站内路径或完整图片网址。</p>
+          </div>
+          <div>
+            <label class="label" for="resFullImage">大图地址</label>
+            <div class="upload-box upload-box-compact" id="resFullUploadBox">
+              <input type="file" id="resFullOnlyInput" accept="image/*" hidden>
+              <button class="btn btn-sm" id="resFullOnlyBtn" type="button">上传大图</button>
+              <button class="btn btn-sm btn-ghost" id="resFullOnlyEditBtn" type="button">上传并裁剪</button>
+              <span class="upload-hint" id="resFullUploadHint">拖入图片即可直接上传；需要裁剪点「上传并裁剪」</span>
+            </div>
+            <input class="input" id="resFullImage" type="text" placeholder="留空则封面地址同时作为大图">
+          </div>
+          <div>
+            <label class="label">图集图片（最多 6 张）</label>
+            <p class="field-hint">单张直接上传；多张时会询问「逐张裁剪」或「直接全部加入」。前台点击卡片即可左右翻页查看，可与链接共存。</p>
+            <div class="upload-box upload-box-compact" id="resGalleryBox">
+              <input type="file" id="resGalleryInput" accept="image/*" multiple hidden>
+              <button class="btn btn-sm" id="resGalleryBtn" type="button">＋添加图片</button>
+              <span class="upload-hint" id="resGalleryHint">也可把多张图片一起拖到这里</span>
+            </div>
+            <div class="gallery-draft" id="resGalleryList"></div>
+          </div>
+          <div>
+            <label class="label" for="resEmoji">占位图标</label>
+            <div class="icon-picker">
+              <div class="icon-picker-current" id="resIconPreview"></div>
+              <div class="icon-library" id="resIconLibrary"></div>
+            </div>
+            <input type="hidden" id="resEmoji" value="">
+            <p class="field-hint">无封面图片时使用该图标，也支持上传自己的图片。</p>
+            <div class="upload-box upload-box-compact" id="resIconUploadBox">
+              <input type="file" id="resIconFileInput" accept="image/*" hidden>
+              <button class="btn btn-sm" id="resIconUploadBtn" type="button">上传图标</button>
+              <button class="btn btn-sm btn-ghost" id="resIconEditBtn" type="button">上传并裁剪</button>
+              <button class="btn btn-sm btn-ghost" id="resIconClearBtn" type="button">清除</button>
+              <span class="upload-hint" id="resIconUploadHint">也可直接把图片拖到这里，建议 1:1 正方形</span>
+            </div>
+          </div>
+          <div>
+            <label class="label">配色主题</label>
+            <div class="color-picker" id="resThemePicker">
+              <div class="color-swatches" id="resThemeSwatches"></div>
+              <div class="color-custom">
+                <input type="color" id="resThemeColor" value="#6366f1" aria-label="自定义主题色">
+                <input class="input" id="resThemeHex" type="text" placeholder="#6366f1" maxlength="7" aria-label="主题色值">
+              </div>
+            </div>
+            <input type="hidden" id="resTheme" value="#6366f1">
+            <p class="field-hint">主题色会应用到封面色条、类型标签与分类标记。</p>
+          </div>
+          <div class="preview-box">
+            <span class="label">封面预览</span>
+            <div class="preview-media" id="resPreview"><span class="preview-empty">未设置封面</span></div>
+          </div>
+        </div>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="resPublished" checked>
+        <span>在前台展示</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn" type="submit">保存</button>
+        <button class="btn btn-ghost" id="resourceCancel" type="button">取消</button>
+      </div>
+      <p class="auth-error" id="resError" hidden role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<!-- 分类编辑弹窗 -->
+<div class="modal" id="categoryModal" hidden role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+  <div class="modal-card modal-card-sm">
+    <div class="modal-head">
+      <h2 class="modal-title" id="categoryModalTitle">新增分类</h2>
+      <button class="modal-close" id="categoryModalClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <form class="modal-body" id="categoryForm">
+      <input type="hidden" id="catId">
+      <div>
+        <label class="label" for="catName">分类名称 *</label>
+        <input class="input" id="catName" type="text" required placeholder="例如：招生转化">
+      </div>
+      <div>
+        <label class="label" for="catSlug">标识 *</label>
+        <input class="input" id="catSlug" type="text" required placeholder="英文标识，例如 conversion" pattern="[a-z0-9\-]+">
+        <p class="field-hint">创建后不可修改，用于关联资源。</p>
+      </div>
+      <div>
+        <label class="label" for="catIcon">图标</label>
+        <div class="icon-picker">
+          <div class="icon-picker-current" id="catIconPreview"></div>
+          <div class="icon-library" id="catIconLibrary"></div>
+        </div>
+              <input type="hidden" id="catIcon" value="">
+              <p class="field-hint">可选择内置图标，或上传自己的图片。</p>
+              <div class="upload-box upload-box-compact" id="catIconUploadBox">
+                <input type="file" id="catIconFileInput" accept="image/*" hidden>
+                <button class="btn btn-sm" id="catIconUploadBtn" type="button">上传图标</button>
+              <button class="btn btn-sm btn-ghost" id="catIconEditBtn" type="button">上传并裁剪</button>
+                <button class="btn btn-sm btn-ghost" id="catIconClearBtn" type="button">清除</button>
+                <span class="upload-hint" id="catIconUploadHint">也可直接把图片拖到这里，建议 1:1 正方形</span>
+              </div>
+      </div>
+      <div>
+        <label class="label" for="catDesc">分类说明</label>
+        <textarea class="textarea" id="catDesc" placeholder="这个分类下大致包含哪些内容"></textarea>
+      </div>
+      <div>
+        <label class="label">分类配色</label>
+        <div class="color-picker" id="catThemePicker">
+          <div class="color-swatches" id="catThemeSwatches"></div>
+          <div class="color-custom">
+            <input type="color" id="catThemeColor" value="#4f46e5" aria-label="自定义分类色">
+            <input class="input" id="catThemeHex" type="text" placeholder="#4f46e5" maxlength="7" aria-label="分类色值">
+          </div>
+        </div>
+        <input type="hidden" id="catTheme" value="#4f46e5">
+        <p class="field-hint">用于前台导航该分类时的标识色。</p>
+        <div class="cat-theme-preview" id="catThemePreview">
+          <span class="label">效果预览</span>
+          <div class="cat-preview-row" id="catPreviewRow">
+            <span class="cat-preview-icon" id="catPreviewIcon">📁</span>
+            <span class="cat-preview-name" id="catPreviewName">分类名称</span>
+            <span class="cat-preview-count" id="catPreviewCount">0</span>
+          </div>
+          <div class="cat-preview-bar" id="catPreviewBar">
+            <span class="cat-preview-badge" id="catPreviewBadge">类型标签</span>
+            <span class="cat-preview-text" id="catPreviewText">主题色文字示例</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="catOrder">排序</label>
+        <input class="input" id="catOrder" type="number" value="100">
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="catPublished" checked>
+        <span>在前台展示</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn" type="submit">保存</button>
+        <button class="btn btn-ghost" id="categoryCancel" type="button">取消</button>
+      </div>
+      <p class="auth-error" id="catError" hidden role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<!-- 批量改分类弹窗 -->
+<div class="modal" id="batchCategoryModal" hidden role="dialog" aria-modal="true" aria-labelledby="batchCategoryTitle">
+  <div class="modal-card modal-card-sm">
+    <div class="modal-head">
+      <h2 class="modal-title" id="batchCategoryTitle">批量修改分类</h2>
+      <button class="modal-close" id="batchCategoryClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <form class="modal-body" id="batchCategoryForm">
+      <p class="panel-desc" id="batchCategoryDesc">将所选资源移动到指定分类。</p>
+      <div>
+        <label class="label" for="batchCategorySelect">目标分类 *</label>
+        <select class="select" id="batchCategorySelect" required></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="submit">确认修改</button>
+        <button class="btn btn-ghost" id="batchCategoryCancel" type="button">取消</button>
+      </div>
+      <p class="auth-error" id="batchCategoryError" hidden role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<!-- 图片编辑器：缩放 / 裁剪 / 旋转 -->
+<div class="modal" id="imgEditorModal" hidden role="dialog" aria-modal="true" aria-labelledby="imgEditorTitle">
+  <div class="modal-card modal-card-lg">
+    <div class="modal-head">
+      <h2 class="modal-title" id="imgEditorTitle">调整图片</h2>
+      <button class="modal-close" id="imgEditorCancelX" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="panel-desc" id="imgEditorHint">拖动图片调整位置，滚轮或滑杆缩放；选择比例即可裁剪。</p>
+      <div class="img-editor-stage" id="imgEditorStage">
+        <canvas id="imgEditorCanvas"></canvas>
+        <div class="img-editor-frame" id="imgEditorFrame"></div>
+      </div>
+      <div class="img-editor-tools">
+        <div class="img-editor-zoom">
+          <label class="label" for="imgEditorZoom">缩放</label>
+          <input type="range" id="imgEditorZoom" min="10" max="500" value="100" step="5">
+          <span class="img-editor-zoom-val" id="imgEditorZoomVal" title="点击复位">100%</span>
+        </div>
+        <div class="img-editor-ratio">
+          <label class="label" for="imgEditorRatio">裁剪比例</label>
+          <select class="select" id="imgEditorRatio">
+            <option value="free">自由裁剪</option>
+            <option value="1:1">1:1 正方形</option>
+            <option value="4:3">4:3</option>
+            <option value="3:4">3:4 竖版</option>
+            <option value="16:9">16:9 横版</option>
+          </select>
+        </div>
+        <div class="img-editor-actions">
+          <button class="btn btn-sm btn-ghost" id="imgEditorRotateL" type="button" title="向左旋转 90°">↺ 左转</button>
+          <button class="btn btn-sm btn-ghost" id="imgEditorRotateR" type="button" title="向右旋转 90°">右转 ↻</button>
+          <button class="btn btn-sm btn-ghost" id="imgEditorFlipH" type="button" title="水平翻转">⇄ 翻转</button>
+          <button class="btn btn-sm btn-ghost" id="imgEditorFlipV" type="button" title="垂直翻转">⇅ 上下</button>
+          <button class="btn btn-sm btn-ghost" id="imgEditorReset" type="button">重置</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="imgEditorConfirm" type="button">应用</button>
+      <button class="btn btn-ghost" id="imgEditorCancel" type="button">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="assets/palette.js?v=20261220c"></script>
+<script src="assets/cover.js?v=20261220c"></script>
+<script src="assets/image-editor.js?v=20261220c"></script>
+<script src="assets/links.js?v=20261220c"></script>
+<script src="assets/admin.js?v=20261220c"></script>
+</body>
+</html>

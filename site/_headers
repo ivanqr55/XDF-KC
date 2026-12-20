@@ -1,0 +1,15 @@
+# 全站统一安全响应头
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+# 资源库缩略图 / 高清图 / 图标：一周强缓存 + 后台静默更新，重复浏览不再逐张回源
+/media/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

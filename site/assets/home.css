@@ -133,6 +133,7 @@
 /* ── 资源概览统计 ────────────────────────────────────── */
 .stats-bar {
   padding: var(--spacing-24) 0 0;
+  min-height: 79px; /* 预留最终高度，数据填充后不挤动下方内容（防 CLS） */
 }
 .stats-bar[hidden] { display: none; }
 .hero-stats {
@@ -165,6 +166,7 @@
   -webkit-backdrop-filter: blur(14px);
   padding: var(--spacing-16) 0;
   border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  min-height: 87px; /* 分类按钮渲染前后高度一致，避免下方整体下移 */
 }
 .cat-chips {
   display: flex;
@@ -231,6 +233,8 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--spacing-24);
 }
+/* 首帧占位：卡片同步渲染前先把首屏撑满，页脚留在首屏之外，避免整页跳动（防 CLS） */
+.resources-section .grid { min-height: calc(100vh - 420px); }
 .res-card {
   background: var(--color-cloud);
   border-radius: var(--radius-cards);
@@ -467,6 +471,7 @@
   .hero-title { font-size: 26px; }
   .hero-stats { gap: var(--spacing-24); }
   .stat-value { font-size: 24px; }
+  .stats-bar { min-height: 75px; }
   .grid { grid-template-columns: 1fr; gap: var(--spacing-16); }
   .res-body { padding: var(--spacing-16); }
   .res-title { font-size: 18px; }

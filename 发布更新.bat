@@ -4,22 +4,14 @@ cd /d "%~dp0"
 set "PATH=C:\Program Files\nodejs;%PATH%"
 
 echo ======================================================
-echo   Robot Admissions Library - Sync, Deploy and Push
+echo   KC Resource Library - Deploy Worker (xdf-kc)
 echo ======================================================
 echo.
-
-echo [1/4] Syncing latest content from WorkBuddy...
-set "PYTHONUTF8=1"
-py -3 tools\sync.py
-if errorlevel 1 (
-  echo.
-  echo [ERROR] Sync failed. Deploy aborted.
-  pause
-  exit /b 1
-)
-
+echo Note: daily content is managed online at https://kc.jerrykc.online/admin/
+echo       No local sync or rebuild is needed after saving in the admin panel.
 echo.
-echo [2/4] Deploying to Cloudflare Worker: xdf-kc...
+
+echo [1/2] Deploying Worker xdf-kc + site assets...
 set "CLOUDFLARE_ACCOUNT_ID=42600af898e652d5c75a093bb374d7c6"
 call "%~dp0node_modules\.bin\wrangler.cmd" deploy
 if errorlevel 1 (
@@ -30,14 +22,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo [3/4] Deploying backup copy to Cloudflare Pages...
-call "%~dp0node_modules\.bin\wrangler.cmd" pages deploy site --project-name=robot-admissions-library --branch=main --commit-dirty=true
-if errorlevel 1 (
-  echo [WARN] Pages deploy failed - Worker xdf-kc is already updated, continuing.
-)
-
-echo.
-echo [4/4] Pushing to GitHub (ivanqr55/XDF-KC)...
+echo [2/2] Pushing code changes to GitHub (ivanqr55/XDF-KC)...
 where git >nul 2>nul
 if errorlevel 1 (
   echo [WARN] git not found, skipped GitHub push.
@@ -51,10 +36,10 @@ if errorlevel 1 (
 git add -A
 git diff --cached --quiet
 if not errorlevel 1 (
-  echo No content changes to commit.
+  echo No code changes to commit.
   goto :done
 )
-git commit -m "Update site content" >nul
+git commit -m "Update resource library code" >nul
 if errorlevel 1 (
   echo [WARN] git commit failed, skipped GitHub push.
   goto :done
@@ -67,9 +52,8 @@ if errorlevel 1 (
 :done
 echo.
 echo Done!
-echo   Worker (primary): https://xdf-kc.ivanqr.workers.dev
-echo   Pages  (backup) : https://robot-admissions-library.pages.dev
-echo   GitHub repo     : https://github.com/ivanqr55/XDF-KC
+echo   Admin backend   : https://kc.jerrykc.online/admin/
+echo   Front site      : https://kc.jerrykc.online/
 echo (It may take a few seconds to take effect. Refresh the page to check.)
 echo.
 pause

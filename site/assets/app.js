@@ -169,15 +169,22 @@
     return null;
   }
 
-  /* ── 数据加载（静态版：读取 data.json） ───────────── */
-  async function loadData() {
-    var res = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('数据读取失败（HTTP ' + res.status + '）');
-    var data = await res.json();
+  /* ── 数据加载（静态版：读取 data.json；Worker 注入时直接用内联数据首帧渲染） ───────────── */
+  function applyData(data) {
+    data = data || {};
     state.categories = data.categories || [];
     state.resources = data.resources || [];
     state.settings = data.settings || {};
     state.media = data.media || {};
+  }
+  async function loadData() {
+    if (window.__KC_DATA__ && typeof window.__KC_DATA__ === 'object') {
+      applyData(window.__KC_DATA__);
+      return;
+    }
+    var res = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('数据读取失败（HTTP ' + res.status + '）');
+    applyData(await res.json());
   }
 
   function applySettings() {
@@ -564,6 +571,15 @@
         history.replaceState(null, '', url.pathname + url.search + url.hash);
       }
 
+      // Worker 已把 data.json 内联到页面：同步渲染，避免先空后撑导致的布局抖动
+      if (window.__KC_DATA__ && typeof window.__KC_DATA__ === 'object') {
+        applyData(window.__KC_DATA__);
+        applySettings();
+        renderStats();
+        render();
+        state.loading = false;
+        return;
+      }
       await loadData();
       applySettings();
       renderStats();
