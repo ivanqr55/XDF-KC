@@ -29,7 +29,7 @@
 - **状态数据**：Cloudflare D1 数据库 `codestar-accounts` 的 `kc_state` 表（单行 JSON：分类 / 资源 / 站点设置 / 素材索引），隐藏项带 `is_published` 标记。
 - **素材元数据**：同库 `kc_media` 表（名称、原始 MIME、大小、时间、存储位置）。
 - **素材文件**：Cloudflare KV 命名空间 `KC_MEDIA`（Worker 绑定名 `KC_MEDIA`，ID `cedd507faf84487cb69672aafbd711e7`），键为 `thumb/<id>` 与 `full/<id>`。
-- 旧 73 张图片已迁移到 KV；`site/media/` 中的静态 webp 仅保留作兜底，新上传只写 KV。
+- 旧 73 张图片已全部迁移到 KV（`thumb/<id>` 与 `full/<id>`）；`site/media/` 静态副本已清理，页面展示、后台预览与新上传都走 KV。
 - 后台 API 兼容层位于 `worker/kc_admin.js`，路由 `/api/kc-admin/rest/*`；前台 HTML 由 Worker 内联当前 D1 数据，首帧渲染无布局抖动。
 
 ## 目录结构
@@ -45,7 +45,6 @@ robot-admissions-library\
 │  ├─ data.json          初始种子 / 静态兜底数据
 │  ├─ admin\index.html   管理后台页面（仅 admin）
 │  ├─ assets\            前台与后台脚本、样式、图标
-│  └─ media\             旧静态图片兜底（thumb / full）
 ├─ 发布更新.bat          仅代码更新后部署 Worker（日常改内容不需要运行）
 └─ node_modules\         本地 wrangler 依赖
 ```
